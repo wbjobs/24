@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +34,7 @@ class TaskController extends Controller
             ]);
 
             /* $task = Task::create($request->all()); */
-            $tasks =  $request->user()->tasks()->create(
+            $task =  $request->user()->tasks()->create(
                 [
                     'title' => $request->title,
                     'description' => $request->description,
@@ -42,7 +43,7 @@ class TaskController extends Controller
 
             //$request->user()->tasks;
 
-            return response()->json($tasks, 201);
+            return response()->json($task, 201);
 
             //return response()->json($task, 201);
         } catch (\Exception $e) {
@@ -55,13 +56,12 @@ class TaskController extends Controller
      */
     public function show(string $id)
     {
-        $task = Task::findOrFail($id);
-
-        if (!$task) {
+        try {
+            $task = Task::findOrFail($id);
+            return response()->json($task, 200);
+        } catch (ModelNotFoundException $e) {
             return response()->json(['error' => 'Task not found'], 404);
         }
-
-        return response()->json($task, 200);
     }
 
     /**
@@ -69,20 +69,20 @@ class TaskController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $task = Task::findOrFail($id);
+        try {
+            $task = Task::findOrFail($id);
 
-        if (!$task) {
+            $validatedData = $request->validate([
+                'title' => 'string|max:255',
+                'description' => 'string',
+                'completed' => 'boolean',
+            ]);
+
+            $task->update($validatedData);
+            return response()->json($task, 200);
+        } catch (ModelNotFoundException $e) {
             return response()->json(['error' => 'Task not found'], 404);
         }
-
-        $validatedData = $request->validate([
-            'title' => 'string|max:255',
-            'description' => 'string',
-            'completed' => 'boolean',
-        ]);
-
-        $task->update($validatedData);
-        return response()->json($task, 201);
     }
 
     /**
@@ -90,13 +90,12 @@ class TaskController extends Controller
      */
     public function destroy(string $id)
     {
-        $task = Task::findOrFail($id);
-
-        if (!$task) {
+        try {
+            $task = Task::findOrFail($id);
+            $task->delete();
+            return response()->json(['message' => 'Task deleted successfully'], 200);
+        } catch (ModelNotFoundException $e) {
             return response()->json(['error' => 'Task not found'], 404);
         }
-
-        $task->delete();
-        return response()->json(['message' => 'Task deleted successfully'], 200);
     }
 }
