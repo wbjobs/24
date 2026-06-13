@@ -22,8 +22,11 @@ class AuthController extends Controller
             'password' => bcrypt($request->password),
         ]);
 
+        $token = $user->createToken('auth-token')->plainTextToken;
+
         return response()->json([
-            'user' => $user
+            'token' => $token,
+            'user' => $user,
         ], 201);
     }
 

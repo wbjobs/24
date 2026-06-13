@@ -32,19 +32,12 @@ class TaskController extends Controller
                 'description' => 'string',
             ]);
 
-            /* $task = Task::create($request->all()); */
-            $tasks =  $request->user()->tasks()->create(
-                [
-                    'title' => $request->title,
-                    'description' => $request->description,
-                ]
-            );
+            $task = $request->user()->tasks()->create([
+                'title' => $request->title,
+                'description' => $request->description,
+            ]);
 
-            //$request->user()->tasks;
-
-            return response()->json($tasks, 201);
-
-            //return response()->json($task, 201);
+            return response()->json($task, 201);
         } catch (\Exception $e) {
             return response()->json(['error' => 'Failed to create task: ' . $e->getMessage()], 500);
         }
@@ -55,7 +48,7 @@ class TaskController extends Controller
      */
     public function show(string $id)
     {
-        $task = Task::findOrFail($id);
+        $task = Task::find($id);
 
         if (!$task) {
             return response()->json(['error' => 'Task not found'], 404);
@@ -69,7 +62,7 @@ class TaskController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $task = Task::findOrFail($id);
+        $task = Task::find($id);
 
         if (!$task) {
             return response()->json(['error' => 'Task not found'], 404);
@@ -82,7 +75,7 @@ class TaskController extends Controller
         ]);
 
         $task->update($validatedData);
-        return response()->json($task, 201);
+        return response()->json($task, 200);
     }
 
     /**
@@ -90,7 +83,7 @@ class TaskController extends Controller
      */
     public function destroy(string $id)
     {
-        $task = Task::findOrFail($id);
+        $task = Task::find($id);
 
         if (!$task) {
             return response()->json(['error' => 'Task not found'], 404);
